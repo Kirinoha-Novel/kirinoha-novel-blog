@@ -32,6 +32,34 @@ nix develop -c $SHELL
 
 https://www.getzola.org/documentation/getting-started/installation/
 
+## commit 前の自動チェック
+
+[lefthook](https://lefthook.dev/) で、`git commit` のたびに以下を実行します (設定は [`lefthook.yml`](lefthook.yml))。
+失敗すると commit は中止されるので、表示されたエラーを直してから、もう一度 commit してください。
+
+| 名前 | 内容 | 対象 |
+| ---- | ---- | ---- |
+| `fmt` | `nixfmt` で整形 (整形結果は自動で commit に含まれます) | commit する `*.nix` |
+| `shellcheck` | シェルスクリプトの確認 | commit する `*.sh` |
+| `actionlint` | GitHub Actions の workflow の確認 | commit する `.github/workflows/*.yaml` |
+| `build` | `zola check` (外部リンクは除く) と `zola build` | 毎回 |
+| `gitleaks` | パスワードや API キーなどが含まれていないかの確認 | 毎回 |
+
+### 準備
+
+- Nix ユーザーの場合: `nix develop` (または direnv) で環境に入ると、自動で有効になります。commit も、その環境の中で行ってください (外で実行すると、`zola` などが見つからず失敗することがあります)。
+- 非 Nix ユーザーの場合: 使わなくても構いません (記事のチェックは CI でも実行されます)。使う場合は、zola に加えて lefthook・gitleaks をインストールして `lefthook install` を実行してください。`*.nix`・`*.sh`・workflow を変更するときは、nixfmt・shellcheck・actionlint も必要です。
+
+### 手動での実行・スキップ
+
+```shell
+# commit せずに実行 (git add した変更が対象)
+lefthook run pre-commit
+
+# チェックせずに commit (急ぎのときだけ)
+git commit --no-verify
+```
+
 ## 記事を書くときのルール
 
 1. 適当に作成するディレクトリ名で branch を切ってから、作業に取りかかってください。
