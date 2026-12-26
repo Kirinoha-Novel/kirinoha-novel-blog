@@ -253,6 +253,15 @@ image-server["image-server (画像専用)"] <--> client["client"]
 
 zola 0.23.6
 
+## 依存関係の自動更新
+
+どちらも、`test`ワークフローの`check`ジョブが成功した場合だけ`main`に入ります。
+
+- GitHub Actions と wrangler: Renovate の PR が自動で merge されます。(新しい版は公開から 7 日後。wrangler 関連は`preview`を含む全てのチェックの成功が必要)
+- `flake.lock` (zola など): `flake-update`ワークフローが毎週水曜 12:00 (JST) に更新し、merge 後にデプロイします。
+
+チェックに失敗した Renovate の PR は開いたまま残るので、手動で対応してください。
+
 ## レスポンシブ対応
 
 対応済み
