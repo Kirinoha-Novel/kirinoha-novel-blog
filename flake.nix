@@ -20,6 +20,18 @@
               zola
             ];
           };
+
+        # for scripts/smoke-test.sh
+        devShells.smoke-test =
+          with pkgs;
+          mkShell {
+            buildInputs = [
+              zola
+              agent-browser
+              static-web-server
+              curl
+            ];
+          };
       }
     );
 }
