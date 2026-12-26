@@ -18,7 +18,18 @@
           mkShell {
             buildInputs = [
               zola
+              # lefthook.yml (checks before each commit)
+              lefthook
+              nixfmt
+              shellcheck
+              actionlint
+              gitleaks
             ];
+            shellHook = ''
+              if [ -z "''${CI:-}" ] && [ -f lefthook.yml ]; then
+                lefthook install >/dev/null
+              fi
+            '';
           };
 
         # for scripts/smoke-test.sh
