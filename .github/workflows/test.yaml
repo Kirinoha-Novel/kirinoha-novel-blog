@@ -9,11 +9,15 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: blog
 
 jobs:
+  # Required status check: Renovate automerge and flake-update depend on this job name.
   check:
     runs-on: ubuntu-latest
     steps:
@@ -24,4 +28,20 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixpkgs-unstable
       - name: Check Articles
-        run: nix develop --command bash -c "zola check"
+        run: nix develop --command zola check --skip-external-links
+      # Same command as deploy.yaml
+      - name: Build Site
+        run: nix develop --command zola build --base-url https://blog.kirinohanovel.com
+
+  # Not required: external sites can fail for reasons unrelated to the change.
+  external-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Install Nix
+        uses: cachix/install-nix-action@v32
+        with:
+          nix_path: nixpkgs=channel:nixpkgs-unstable
+      - name: Check External Links
+        run: nix develop --command zola check

@@ -1,8 +1,30 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigestsToSemver"
+  ],
   "timezone": "Asia/Tokyo",
   "dependencyDashboard": false,
   "prConcurrentLimit": 0,
-  "schedule": ["* 0 * * *"]
+  "schedule": ["* 0 * * *"],
+  "packageRules": [
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": "7 days",
+      "automerge": true
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "The required check does not run Wrangler, only preview does. Let Renovate merge these itself, which it does only when every check has passed.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["cloudflare/wrangler-action", "wrangler"],
+      "platformAutomerge": false
+    }
+  ]
 }
