@@ -1,5 +1,12 @@
 # 「きりのはのべる」のブログ
 
+[![deploy](https://github.com/Kirinoha-Novel/kirinoha-novel-blog/actions/workflows/deploy.yaml/badge.svg?branch=main)](https://github.com/Kirinoha-Novel/kirinoha-novel-blog/actions/workflows/deploy.yaml)
+[![test](https://github.com/Kirinoha-Novel/kirinoha-novel-blog/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/Kirinoha-Novel/kirinoha-novel-blog/actions/workflows/test.yaml)
+
+[![Zola](https://img.shields.io/badge/Zola-000000?logo=zola&logoColor=white)](https://www.getzola.org/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?logo=cloudflareworkers&logoColor=white)](https://workers.cloudflare.com/)
+[![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org/)
+
 このレポジトリは、「きりのはのべる」のブログとして機能します。
 
 ブログは、zola という SSG(静的サイトジェネレータ)を使用しています。
