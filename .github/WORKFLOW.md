@@ -4,7 +4,7 @@
 
 | workflow | 役割 | 起動する条件 |
 | -------- | ---- | ------------ |
-| [`test`](workflows/test.yaml) | 記事・ビルドの確認 | `main` への PR と push、毎週日曜 9:00 (JST)、手動 |
+| [`test`](workflows/test.yaml) | 記事・ビルド・ブラウザでの表示の確認 | `main` への PR と push、毎週日曜 9:00 (JST)、手動 |
 | [`preview`](workflows/preview.yaml) | Cloudflare Workers にプレビューをアップロードし、結果を PR にコメント | `main` への PR |
 | [`deploy`](workflows/deploy.yaml) | ビルドして Cloudflare Workers の本番にデプロイ | `main` への push、手動、`flake-update` の最後 |
 | [`flake-update`](workflows/flake-update.yaml) | `flake.lock` と、README に書いてある Zola のバージョンを更新 | 毎週水曜 12:00 (JST)、手動 |
@@ -13,6 +13,7 @@
 
 - `check` (**必須チェック**)
   - `zola check --skip-external-links` と、`deploy` と同じコマンドでのビルドを実行します。
+  - [`scripts/smoke-test.sh`](../scripts/smoke-test.sh) で、サイトマップの全ページをブラウザ ([agent-browser](https://github.com/vercel-labs/agent-browser)) で開き、CSS・画像・数式 (KaTeX)・図 (mermaid) が表示されるか確認します。存在しないページが 404 になることも確認します。
 - `external-links` (必須ではない)
   - 外部リンクも含めて `zola check` を実行します。
   - 相手のサイトの障害でも失敗するので、必須にしていません。
@@ -23,7 +24,7 @@
 ## 自動更新
 
 どの更新も、`check` が成功した場合だけ `main` に入り、そのまま本番にデプロイされます。
-`check` では、見た目の崩れまでは検知できません。
+`check` では、CSS や図が読み込まれないことは検知できますが、レイアウトの崩れまでは検知できません。
 
 ### Renovate
 
@@ -54,6 +55,16 @@ Zola のバージョンは `flake.lock` で決まり、CI と本番のビルド�
 
 `GITHUB_TOKEN` による push や merge では、ほかの workflow の push トリガーが起動しません。そのため、`test` と `deploy` を明示的に起動しています。
 
+## 表示の確認を手元で実行する
+
+Chrome が必要です。
+
+```shell
+nix develop .#smoke-test --command scripts/smoke-test.sh
+```
+
+`/sample/` の記事に数式と図があることを前提にしています。この記事を消したり URL を変えたりする場合は、`scripts/smoke-test.sh` も直してください。
+
 ## 必要な GitHub の設定
 
 リポジトリのファイルには含まれない設定です。変えると、自動更新やデプロイが止まることがあります。
@@ -76,6 +87,7 @@ Zola のバージョンは `flake.lock` で決まり、CI と本番のビルド�
 | 状況 | 対応 |
 | ---- | ---- |
 | Renovate の PR が開いたまま | 失敗しているチェックがあれば原因を直します。全て成功していれば、手動で merge する種類の更新か確認します |
+| `check` の Smoke Test が失敗した | ログの `FAIL` の行と、その下に出る原因を確認します。KaTeX と mermaid は CDN (jsDelivr) から読み込むので、CDN の障害でも失敗します。その場合は、時間をおいて再実行してください |
 | `flake-update` が失敗した | `main` に merge されていなければ、翌週また実行されます。続く場合は、Actions のログを確認してください。最後のデプロイの起動だけが失敗した場合は、`deploy` を手動で実行してください |
 | `flake-update` の PR に、ジョブのない `test` や `preview` の失敗が残っている | `flake-update` 自体が成功していれば、対応は不要です |
 | `flake-update` が定期実行されない | 60 日間リポジトリに活動がないと、GitHub が定期実行を止めます。Actions の画面から再開してください |
