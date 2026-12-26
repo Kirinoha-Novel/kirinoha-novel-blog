@@ -255,12 +255,10 @@ zola 0.23.6
 
 ## 依存関係の自動更新
 
-どちらも、`test`ワークフローの`check`ジョブが成功した場合だけ`main`に入ります。
+依存関係は、Renovate と `flake-update` workflow が自動で更新します。
+`test` workflow の `check` ジョブが成功した更新だけが `main` に入り、そのまま本番にデプロイされます。
 
-- GitHub Actions と wrangler: Renovate の PR が自動で merge されます。(新しい版は公開から 7 日後。wrangler 関連は`preview`を含む全てのチェックの成功が必要)
-- `flake.lock` (zola など): `flake-update`ワークフローが毎週水曜 12:00 (JST) に更新し、merge 後にデプロイします。
-
-チェックに失敗した Renovate の PR は開いたまま残るので、手動で対応してください。
+仕組み・必要な GitHub の設定・手動の対応が必要な場合については、[WORKFLOW.md](.github/WORKFLOW.md) を参照してください。
 
 ## レスポンシブ対応
 
